@@ -1,0 +1,79 @@
+# Preregistration v1
+
+🇬🇧 English | 🇫🇷 [Français](PREREGISTRATION.fr.md)
+
+Committed before any experiment result exists. Changes after results are allowed only as dated amendments (section 8); the original thresholds stay visible.
+
+## 1. Hypotheses
+
+- H1: entity-level scoring beats IP-keyed detection on token-centric scenarios at equal alert budget.
+- H2: cumulative multi-signal scoring beats the best simple per-entity baseline. If it does not, the added complexity is not justified.
+- H3: a first-time user reaches a useful alert in 15 minutes or less.
+
+## 2. CrowdSec spike (timebox: 1 day)
+
+Question: can CrowdSec express the core detections with scenarios grouped by token?
+
+- Q1: "one token used from N distinct IPs in a window" (distinct + groupby on token)
+- Q2: "one token enumerating many distinct normalized paths" (distinct on path)
+- Q3: cumulative weak signals per token (bayesian or conditional bucket)
+- Q4: can a decision target a non-IP scope (token/identity)?
+- Q5: can a bouncer act on that scope (revoke or restrict a token)?
+
+Outcomes:
+- Q1-Q3 all reproducible: plan B becomes the default (CrowdSec MCP collection + token-aware bouncer + the benchmark). The engine is built only if the benchmark later shows a measured gap.
+- Q3 not reproducible (cumulative scoring with decay across heterogeneous signals): the engine is justified on that specific delta.
+- Q4/Q5 negative: a token-level enforcer is a distinct contribution regardless of detection.
+
+Record the result in spike/RESULT.md with the exact scenarios used.
+
+## 3. Evaluation protocol
+
+- Unit: the actor, not the event. A hostile actor is detected if an alert fires on one of its entities during its attack phase. A benign actor is a false positive if an alert fires on one of its entities.
+- Alert budget: at most 5 alerts per 10,000 active actors per day, measured on benign replay that includes the hard negatives (CGNAT, verified crawlers, high-volume integrations, retry storms after token expiry, legitimate LLM agents).
+- Metrics at equal budget: actor-level recall, precision, median time to detect, legitimate actors that enforce-mode would have blocked.
+- Uncertainty: 95% confidence intervals by cluster bootstrap over scenario templates, not over events. Report the effective sample size.
+
+Baselines:
+- B0: IP-only thresholds
+- B1: CrowdSec scenarios grouped by token (from the spike)
+- B2: per-token EWMA / z-score
+- B3: Navil, only if traffic can be replayed against it (optional)
+
+## 4. Dataset splits (frozen now)
+
+- Dev families (used to tune): credential_stuffing, endpoint_enumeration, scraping, token_abuse.
+- Test families (never used to tune): distributed, low_and_slow, agent_impersonation, mcp_read_then_export.
+- Reported separately: prompt_injection (external signal), attack_on_defender (defender security test), unique_key_flood (robustness).
+- The test set is generated once; its SHA-256 is recorded here at freeze time: TODO.
+- Part of the benign traffic comes from real agents calling mock MCP servers.
+- An adaptive white-box attacker (knows the rules) is evaluated separately; report evasion cost.
+
+## 5. Go / no-go thresholds
+
+On the test families, at the alert budget above, against the best of B0-B3:
+
+- G1: recall at least +15 points absolute, with the lower bound of the 95% CI at least +5 points.
+- G2: median time to detect not worse than the best baseline.
+- G3: at most 1 legitimate actor per 10,000 would be blocked in enforce simulation.
+- G4: at least 3 external testers (outside the author's circle); median time from git clone to the first alert naming the injected hostile identity is 15 minutes or less, and no tester exceeds 30 minutes.
+
+Decision:
+- GO engine: G1-G4 all met.
+- GO plan B: spike Q1-Q3 positive and G1 not met against B1/B2.
+- NO-GO engine: publish the benchmark and baselines only.
+
+## 6. Anti-circularity rules
+
+- Split by scenario family, never by random seed.
+- The test set is not inspected during development.
+- No rule, threshold or prompt is changed after viewing test results without an amendment.
+- Synthetic results are reported as scenario coverage, not production performance.
+
+## 7. Deadline
+
+Go/no-go decision date: YYYY-MM-DD (set to about 6 weeks after the first commit; slipping requires an amendment).
+
+## 8. Amendments
+
+(none yet)
