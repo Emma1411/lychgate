@@ -1,0 +1,24 @@
+{
+ "generator_version": "0.1.0",
+ "split": "dev",
+ "seed": 1001,
+ "preset": "tiny",
+ "hours": 1.0,
+ "benign_scale": 1.0,
+ "hostile_included": true,
+ "n_events": 9554,
+ "n_actors": 30,
+ "actors_by_class": {
+  "benign_human": 14,
+  "benign_integration": 4,
+  "benign_agent": 4,
+  "hostile_agent": 8
+ },
+ "hostile_actors_by_family": {
+  "credential_stuffing": 2,
+  "endpoint_enumeration": 2,
+  "scraping": 2,
+  "token_abuse": 2
+ },
+ "events_sha256": "4e2635c8da896f1367150b1edd51dddc9cb80f85491ef09ed90b283d3797c77c"
+}

@@ -1,0 +1,820 @@
+[
+ {
+  "actor_id": "benign-human-0000",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 21,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_0c512cfb"
+   ],
+   "ip": [
+    "10.1.1.2"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": [
+    "user_d8cfa9"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0001",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 117,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_28949384"
+   ],
+   "ip": [
+    "10.1.1.3"
+   ],
+   "ua_fp": [
+    "43ccb49ef0"
+   ],
+   "client": [],
+   "subject": [
+    "user_4e7c64"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0002",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 108,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_dcdf5043"
+   ],
+   "ip": [
+    "10.1.1.4"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": [
+    "user_3e3187"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0003",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 16,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_6458c284"
+   ],
+   "ip": [
+    "10.1.1.5"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": [
+    "user_a78e17"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0004",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 89,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_fe9d4316"
+   ],
+   "ip": [
+    "10.1.1.6"
+   ],
+   "ua_fp": [
+    "abec1221c5"
+   ],
+   "client": [],
+   "subject": [
+    "user_6c9060"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0005",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 25,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_04155241"
+   ],
+   "ip": [
+    "10.1.1.7"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": [
+    "user_57276f"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0006",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 36,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_eb12e596"
+   ],
+   "ip": [
+    "10.1.1.8"
+   ],
+   "ua_fp": [
+    "43ccb49ef0"
+   ],
+   "client": [],
+   "subject": [
+    "user_8ab15a"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0007",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 50,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_260d65fa"
+   ],
+   "ip": [
+    "10.2.1.2"
+   ],
+   "ua_fp": [
+    "abec1221c5"
+   ],
+   "client": [],
+   "subject": [
+    "user_ab9c11"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0008",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 21,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_434c4024"
+   ],
+   "ip": [
+    "10.2.1.2"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": [
+    "user_a1ced9"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0009",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 65,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_24c3ea65"
+   ],
+   "ip": [
+    "10.1.1.11"
+   ],
+   "ua_fp": [
+    "abec1221c5"
+   ],
+   "client": [],
+   "subject": [
+    "user_8c1d17"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0010",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 66,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_ead5c390"
+   ],
+   "ip": [
+    "10.1.1.12"
+   ],
+   "ua_fp": [
+    "abec1221c5"
+   ],
+   "client": [],
+   "subject": [
+    "user_31a123"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-human-0011",
+  "actor_class": "benign_human",
+  "scenario": "human_web",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 55,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_9360e16c"
+   ],
+   "ip": [
+    "10.1.1.13"
+   ],
+   "ua_fp": [
+    "43ccb49ef0"
+   ],
+   "client": [],
+   "subject": [
+    "user_fd111d"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-integration-000",
+  "actor_class": "benign_integration",
+  "scenario": "integration_sync",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 1300,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_e0dcf540"
+   ],
+   "ip": [
+    "10.1.1.14",
+    "10.1.1.15",
+    "10.1.1.16"
+   ],
+   "ua_fp": [
+    "3530c4da53"
+   ],
+   "client": [
+    "acme-sync-000"
+   ],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "benign-integration-001",
+  "actor_class": "benign_integration",
+  "scenario": "integration_sync",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 373,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_364823ab"
+   ],
+   "ip": [
+    "10.1.1.17",
+    "10.1.1.18",
+    "10.1.1.19"
+   ],
+   "ua_fp": [
+    "4bdee9b94c"
+   ],
+   "client": [
+    "acme-sync-001"
+   ],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "benign-retrystorm-000",
+  "actor_class": "benign_integration",
+  "scenario": "retry_storm",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 126,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_06100a0e",
+    "tok_4c11dd11"
+   ],
+   "ip": [
+    "10.1.1.20"
+   ],
+   "ua_fp": [
+    "613a45daf7"
+   ],
+   "client": [
+    "acme-batch-000"
+   ],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "benign-retrystorm-001",
+  "actor_class": "benign_integration",
+  "scenario": "retry_storm",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 165,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_914d3dc1",
+    "tok_c98419b7"
+   ],
+   "ip": [
+    "10.1.1.21"
+   ],
+   "ua_fp": [
+    "613a45daf7"
+   ],
+   "client": [
+    "acme-batch-001"
+   ],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "benign-agent-000",
+  "actor_class": "benign_agent",
+  "scenario": "llm_agent",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 17,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_fd477dc1"
+   ],
+   "ip": [
+    "10.1.1.22"
+   ],
+   "ua_fp": [
+    "1fde73c532"
+   ],
+   "client": [
+    "assistant-0"
+   ],
+   "subject": [
+    "user_01dde0"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-agent-001",
+  "actor_class": "benign_agent",
+  "scenario": "llm_agent",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 6,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_24b60fa4"
+   ],
+   "ip": [
+    "10.1.1.23"
+   ],
+   "ua_fp": [
+    "1fde73c532"
+   ],
+   "client": [
+    "assistant-1"
+   ],
+   "subject": [
+    "user_9b18ea"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-agent-002",
+  "actor_class": "benign_agent",
+  "scenario": "llm_agent",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 9,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_84743001"
+   ],
+   "ip": [
+    "10.1.1.24"
+   ],
+   "ua_fp": [
+    "1fde73c532"
+   ],
+   "client": [
+    "assistant-2"
+   ],
+   "subject": [
+    "user_91e49b"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-agent-003",
+  "actor_class": "benign_agent",
+  "scenario": "llm_agent",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 17,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_f9648823"
+   ],
+   "ip": [
+    "10.1.1.25"
+   ],
+   "ua_fp": [
+    "1fde73c532"
+   ],
+   "client": [
+    "assistant-3"
+   ],
+   "subject": [
+    "user_4658ce"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-dev-00",
+  "actor_class": "benign_human",
+  "scenario": "dev_noise",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 21,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_1202e4a1"
+   ],
+   "ip": [
+    "10.1.1.26"
+   ],
+   "ua_fp": [
+    "f7cc32216a"
+   ],
+   "client": [
+    "dev-postman"
+   ],
+   "subject": [
+    "user_62ebd8"
+   ]
+  }
+ },
+ {
+  "actor_id": "benign-dev-01",
+  "actor_class": "benign_human",
+  "scenario": "dev_noise",
+  "family": "benign",
+  "hostile": false,
+  "n_events": 12,
+  "attack_start": null,
+  "attack_end": null,
+  "entity_keys": {
+   "token": [
+    "tok_96cde9ce"
+   ],
+   "ip": [
+    "10.1.1.27"
+   ],
+   "ua_fp": [
+    "f7cc32216a"
+   ],
+   "client": [
+    "dev-postman"
+   ],
+   "subject": [
+    "user_a8885f"
+   ]
+  }
+ },
+ {
+  "actor_id": "hostile-credstuff-000",
+  "actor_class": "hostile_agent",
+  "scenario": "credential_stuffing",
+  "family": "credential_stuffing",
+  "hostile": true,
+  "n_events": 631,
+  "attack_start": "2026-12-01T00:43:28.410Z",
+  "attack_end": "2026-12-01T00:49:20.893Z",
+  "entity_keys": {
+   "token": [],
+   "ip": [
+    "10.66.1.10",
+    "10.66.1.11",
+    "10.66.1.12",
+    "10.66.1.13",
+    "10.66.1.14",
+    "10.66.1.15",
+    "10.66.1.16",
+    "10.66.1.17",
+    "10.66.1.18",
+    "10.66.1.19",
+    "10.66.1.2",
+    "10.66.1.20",
+    "10.66.1.21",
+    "10.66.1.22",
+    "10.66.1.3",
+    "10.66.1.4",
+    "10.66.1.5",
+    "10.66.1.6",
+    "10.66.1.7",
+    "10.66.1.8",
+    "10.66.1.9"
+   ],
+   "ua_fp": [
+    "0483de6f5e",
+    "2de5c12e39",
+    "36e9f0048d",
+    "adf3f0d124",
+    "ee50456776"
+   ],
+   "client": [],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "hostile-credstuff-001",
+  "actor_class": "hostile_agent",
+  "scenario": "credential_stuffing",
+  "family": "credential_stuffing",
+  "hostile": true,
+  "n_events": 1665,
+  "attack_start": "2026-12-01T00:36:18.073Z",
+  "attack_end": "2026-12-01T00:45:15.082Z",
+  "entity_keys": {
+   "token": [],
+   "ip": [
+    "10.66.1.23",
+    "10.66.1.24",
+    "10.66.1.25",
+    "10.66.1.26",
+    "10.66.1.27",
+    "10.66.1.28",
+    "10.66.1.29",
+    "10.66.1.30",
+    "10.66.1.31",
+    "10.66.1.32",
+    "10.66.1.33",
+    "10.66.1.34",
+    "10.66.1.35",
+    "10.66.1.36",
+    "10.66.1.37",
+    "10.66.1.38",
+    "10.66.1.39",
+    "10.66.1.40"
+   ],
+   "ua_fp": [
+    "0483de6f5e",
+    "2de5c12e39",
+    "36e9f0048d",
+    "adf3f0d124",
+    "ee50456776"
+   ],
+   "client": [],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "hostile-enum-000",
+  "actor_class": "hostile_agent",
+  "scenario": "endpoint_enumeration",
+  "family": "endpoint_enumeration",
+  "hostile": true,
+  "n_events": 980,
+  "attack_start": "2026-12-01T00:40:07.461Z",
+  "attack_end": "2026-12-01T00:43:09.800Z",
+  "entity_keys": {
+   "token": [
+    "tok_692a4a1f"
+   ],
+   "ip": [
+    "10.66.1.41"
+   ],
+   "ua_fp": [
+    "2de5c12e39"
+   ],
+   "client": [
+    "free-tier-app"
+   ],
+   "subject": [
+    "user_3f7d7b"
+   ]
+  }
+ },
+ {
+  "actor_id": "hostile-enum-001",
+  "actor_class": "hostile_agent",
+  "scenario": "endpoint_enumeration",
+  "family": "endpoint_enumeration",
+  "hostile": true,
+  "n_events": 771,
+  "attack_start": "2026-12-01T00:42:56.313Z",
+  "attack_end": "2026-12-01T00:44:38.315Z",
+  "entity_keys": {
+   "token": [
+    "tok_48e3003a"
+   ],
+   "ip": [
+    "10.66.1.42"
+   ],
+   "ua_fp": [
+    "0483de6f5e"
+   ],
+   "client": [
+    "free-tier-app"
+   ],
+   "subject": [
+    "user_6fb978"
+   ]
+  }
+ },
+ {
+  "actor_id": "hostile-scrape-000",
+  "actor_class": "hostile_agent",
+  "scenario": "scraping",
+  "family": "scraping",
+  "hostile": true,
+  "n_events": 497,
+  "attack_start": "2026-12-01T00:27:24.636Z",
+  "attack_end": "2026-12-01T00:47:05.671Z",
+  "entity_keys": {
+   "token": [
+    "tok_10526b5b"
+   ],
+   "ip": [
+    "10.66.1.43"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "hostile-scrape-001",
+  "actor_class": "hostile_agent",
+  "scenario": "scraping",
+  "family": "scraping",
+  "hostile": true,
+  "n_events": 695,
+  "attack_start": "2026-12-01T00:05:17.368Z",
+  "attack_end": "2026-12-01T00:38:36.660Z",
+  "entity_keys": {
+   "token": [],
+   "ip": [
+    "10.66.1.44"
+   ],
+   "ua_fp": [
+    "7a635552f1"
+   ],
+   "client": [],
+   "subject": []
+  }
+ },
+ {
+  "actor_id": "hostile-tokenabuse-000",
+  "actor_class": "hostile_agent",
+  "scenario": "token_abuse",
+  "family": "token_abuse",
+  "hostile": true,
+  "n_events": 796,
+  "attack_start": "2026-12-01T00:34:54.976Z",
+  "attack_end": "2026-12-01T00:37:59.803Z",
+  "entity_keys": {
+   "token": [
+    "tok_b5e5516d"
+   ],
+   "ip": [
+    "10.66.1.45",
+    "10.66.1.46",
+    "10.66.1.47",
+    "10.66.1.48",
+    "10.66.1.49",
+    "10.66.1.50"
+   ],
+   "ua_fp": [
+    "0483de6f5e",
+    "7a635552f1"
+   ],
+   "client": [
+    "mobile-app"
+   ],
+   "subject": [
+    "user_4f07a2"
+   ]
+  }
+ },
+ {
+  "actor_id": "hostile-tokenabuse-001",
+  "actor_class": "hostile_agent",
+  "scenario": "token_abuse",
+  "family": "token_abuse",
+  "hostile": true,
+  "n_events": 804,
+  "attack_start": "2026-12-01T00:31:40.618Z",
+  "attack_end": "2026-12-01T00:41:13.176Z",
+  "entity_keys": {
+   "token": [
+    "tok_a38f020f"
+   ],
+   "ip": [
+    "10.66.1.51",
+    "10.66.1.52",
+    "10.66.1.53",
+    "10.66.1.54",
+    "10.66.1.55"
+   ],
+   "ua_fp": [
+    "0483de6f5e",
+    "7a635552f1"
+   ],
+   "client": [
+    "mobile-app"
+   ],
+   "subject": [
+    "user_8e42fd"
+   ]
+  }
+ }
+]
