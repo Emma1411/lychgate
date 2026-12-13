@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lychgate.dev/schemas/event.v2.json",
+  "title": "LychgateEvent",
+  "description": "One observed HTTP request or MCP operation, server side. Attribute names follow OpenTelemetry where a convention exists; lychgate.* otherwise. Unknown properties are ignored (and counted) by the engine.",
+  "type": "object",
+  "required": ["lychgate.schema_version", "timestamp", "client.address"],
+  "anyOf": [
+    { "required": ["http.request.method", "url.path", "http.response.status_code"] },
+    { "required": ["mcp.method.name"] }
+  ],
+  "if": {
+    "required": ["mcp.method.name"],
+    "properties": { "mcp.method.name": { "const": "tools/call" } }
+  },
+  "then": { "required": ["gen_ai.tool.name"] },
+  "properties": {
+    "lychgate.schema_version": { "type": "string", "pattern": "^2\\.[0-9]+$" },
+    "lychgate.event_id": { "type": "string", "maxLength": 64 },
+    "lychgate.source": { "type": "string", "maxLength": 64 },
+    "timestamp": { "type": "string", "format": "date-time" },
+
+    "client.address": { "type": "string", "maxLength": 45 },
+    "client.port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+    "server.address": { "type": "string", "maxLength": 253 },
+    "server.port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+
+    "http.request.method": { "type": "string", "maxLength": 16, "pattern": "^[A-Z_]+$" },
+    "url.path": { "type": "string", "maxLength": 2048 },
+    "url.query": { "type": "string", "maxLength": 2048 },
+    "lychgate.route": { "type": "string", "maxLength": 512 },
+    "http.response.status_code": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "http.request.body.size": { "type": "integer", "minimum": 0 },
+    "http.response.body.size": { "type": "integer", "minimum": 0 },
+    "user_agent.original": { "type": "string", "maxLength": 512 },
+    "network.transport": { "type": "string", "maxLength": 16 },
+    "network.protocol.name": { "type": "string", "maxLength": 16 },
+    "network.protocol.version": { "type": "string", "maxLength": 8 },
+
+    "mcp.method.name": { "type": "string", "maxLength": 64 },
+    "mcp.session.id": { "type": "string", "maxLength": 128 },
+    "mcp.protocol.version": { "type": "string", "maxLength": 16 },
+    "mcp.resource.uri": { "type": "string", "maxLength": 512 },
+    "jsonrpc.request.id": { "type": "string", "maxLength": 64 },
+    "gen_ai.operation.name": { "type": "string", "maxLength": 64 },
+    "gen_ai.tool.name": { "type": "string", "maxLength": 128 },
+    "rpc.status_code": { "type": "string", "maxLength": 32 },
+    "error.type": { "type": "string", "maxLength": 64 },
+
+    "lychgate.identity.token_id": { "type": "string", "maxLength": 128 },
+    "lychgate.identity.client_id": { "type": "string", "maxLength": 128 },
+    "lychgate.identity.subject": { "type": "string", "maxLength": 128 },
+    "lychgate.identity.session_id": { "type": "string", "maxLength": 128 },
+
+    "lychgate.agent.declared_name": { "type": "string", "maxLength": 128 },
+    "lychgate.agent.verification": {
+      "enum": ["none", "signature_valid", "signature_invalid", "rdns_confirmed",
+               "rdns_failed", "ip_range_match", "ip_range_mismatch"]
+    },
+
+    "lychgate.args.shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keys": { "type": "array", "maxItems": 32, "items": { "type": "string", "maxLength": 64 } },
+        "types": {
+          "type": "object", "maxProperties": 32,
+          "additionalProperties": { "enum": ["string", "int", "float", "bool", "array", "object", "null"] }
+        },
+        "len_class": {
+          "type": "object", "maxProperties": 32,
+          "additionalProperties": { "enum": ["0", "1-8", "9-32", "33-128", "129-512", "513+"] }
+        },
+        "value_class": {
+          "type": "object", "maxProperties": 32,
+          "additionalProperties": {
+            "enum": ["numeric_id", "uuid", "email_like", "path_like", "url", "free_text", "enum_like", "empty"]
+          }
+        }
+      }
+    },
+    "lychgate.transient.numeric_ids": {
+      "description": "In-memory only: used to compute id deltas, then dropped. Never persisted, logged, put in alerts or datasets.",
+      "type": "object", "maxProperties": 8,
+      "additionalProperties": { "type": "integer" }
+    },
+
+    "lychgate.signal.injection": {
+      "type": "object",
+      "required": ["source", "score"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "maxLength": 64 },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "label": { "enum": ["benign", "suspicious", "injection"] }
+      }
+    }
+  },
+  "additionalProperties": true
+}
