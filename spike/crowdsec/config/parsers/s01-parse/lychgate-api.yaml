@@ -1,0 +1,21 @@
+onsuccess: next_stage
+name: lychgate/api-json
+description: Parse lychgate JSON API access logs (one JSON object per line)
+filter: "evt.Line.Labels.type == 'lychgate-api'"
+statics:
+  - meta: log_type
+    value: lychgate_api
+  - meta: service
+    value: http
+  - meta: source_ip
+    expression: JsonExtract(evt.Line.Raw, "src_ip")
+  - meta: token_id
+    expression: JsonExtract(evt.Line.Raw, "token_id")
+  - meta: http_path
+    expression: JsonExtract(evt.Line.Raw, "path")
+  - meta: http_status
+    expression: JsonExtract(evt.Line.Raw, "status")
+  - meta: http_method
+    expression: JsonExtract(evt.Line.Raw, "method")
+  - target: evt.StrTime
+    expression: JsonExtract(evt.Line.Raw, "ts")

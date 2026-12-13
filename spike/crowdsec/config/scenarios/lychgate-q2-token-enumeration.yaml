@@ -1,0 +1,18 @@
+type: leaky
+name: lychgate/q2-token-enumeration
+description: "Q2 - one token requesting many distinct resource paths in a short window"
+filter: "evt.Meta.log_type == 'lychgate_api' && evt.Meta.token_id != ''"
+groupby: "evt.Meta.token_id"
+distinct: "evt.Meta.http_path"
+capacity: 20
+leakspeed: "3s"
+blackhole: 10m
+scope:
+  type: token
+  expression: evt.Meta.token_id
+labels:
+  service: http
+  confidence: 2
+  spoofable: 0
+  behavior: "http:scan"
+  remediation: true

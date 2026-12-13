@@ -1,0 +1,9 @@
+filter: "evt.StrTime != ''"
+name: crowdsecurity/dateparse-enrich
+statics:
+  - method: ParseDate
+    expression: evt.StrTime
+  - target: MarshaledTime
+    expression: evt.Enriched.MarshaledTime
+  - meta: timestamp
+    expression: evt.Enriched.MarshaledTime

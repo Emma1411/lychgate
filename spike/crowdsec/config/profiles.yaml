@@ -1,0 +1,18 @@
+# Spike only: the replay uses event time (time-machine), so decisions would
+# already be expired against wall-clock time. A long duration keeps them visible.
+name: token_revoke
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "token"
+decisions:
+ - type: revoke
+   scope: "token"
+   duration: 8760h
+on_success: break
+---
+name: default_ip_remediation
+filters:
+ - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+ - type: ban
+   duration: 4h
+on_success: break

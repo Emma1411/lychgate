@@ -1,0 +1,29 @@
+type: bayesian
+name: lychgate/q3-token-weak-signals
+description: "Q3 - cumulative weak signals per token (auth failures, admin probing, multi-IP) via a bayesian bucket"
+filter: "evt.Meta.log_type == 'lychgate_api' && evt.Meta.token_id != ''"
+groupby: "evt.Meta.token_id"
+capacity: -1
+leakspeed: "30m"
+blackhole: 10m
+bayesian_prior: 0.01
+bayesian_threshold: 0.8
+bayesian_conditions:
+  - condition: "count(queue.Queue, {.Meta.http_status in ['401','403']}) >= 3"
+    prob_given_evil: 0.7
+    prob_given_benign: 0.08
+  - condition: "any(queue.Queue, {.Meta.http_path startsWith '/admin'})"
+    prob_given_evil: 0.5
+    prob_given_benign: 0.02
+  - condition: "len(uniq(map(queue.Queue, {.Meta.source_ip}))) >= 2"
+    prob_given_evil: 0.6
+    prob_given_benign: 0.1
+scope:
+  type: token
+  expression: evt.Meta.token_id
+labels:
+  service: http
+  confidence: 2
+  spoofable: 0
+  behavior: "http:scan"
+  remediation: true
