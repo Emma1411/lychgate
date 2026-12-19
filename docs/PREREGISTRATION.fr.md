@@ -77,4 +77,24 @@ Date de décision go/no-go : YYYY-MM-DD (fixée à environ 6 semaines après le 
 
 ## 8. Amendements
 
-(aucun pour l'instant)
+### Amendement 1 (2026-12-13, avant tout résultat de benchmark)
+
+Motif : taille d'échantillon. Avec zéro fausse alerte parmi N acteurs bénins, la
+borne supérieure unilatérale à 95 % du taux de fausses alertes est d'environ 3/N
+(une fausse alerte : 4,7/N). Les jeux mixtes dev/test contiennent environ 200
+acteurs bénins, ils ne peuvent donc pas soutenir un budget de 5 pour 10 000.
+
+Modification de la section 3 (budget d'alerte) :
+- Le budget est mesuré sur un rejeu séparé bénin uniquement d'au moins 10 000
+  acteurs bénins (générateur : --no-hostile --benign-counts ...), sur la fenêtre
+  standard de 8 heures.
+- Unité : alertes pour 10 000 acteurs bénins par fenêtre de 8 heures (pas
+  d'extrapolation à la journée).
+- Le critère utilise la borne supérieure de Poisson unilatérale exacte à 95 % de
+  ce taux : elle doit être <= 5.
+- Le seuil d'alerte est calibré sur le rejeu bénin dev uniquement et appliqué
+  inchangé aux familles de test.
+
+Note : 5 pour 8 heures est environ 3 fois plus indulgent par heure que le
+« 5 par jour » d'origine. L'alternative plus stricte (2 par fenêtre)
+nécessiterait environ 25 000 acteurs bénins.

@@ -1,2 +1,4 @@
 spike/.cache/
 spike/.work/
+dataset/out/
+__pycache__/

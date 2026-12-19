@@ -76,4 +76,21 @@ Go/no-go decision date: YYYY-MM-DD (set to about 6 weeks after the first commit;
 
 ## 8. Amendments
 
-(none yet)
+### Amendment 1 (2026-12-13, before any benchmark result)
+
+Reason: sample size. With zero false alerts among N benign actors, the one-sided
+95% upper bound on the false-alert rate is about 3/N (one false alert: 4.7/N).
+The mixed dev/test sets hold about 200 benign actors, so they cannot support a
+budget of 5 per 10,000.
+
+Change to section 3 (alert budget):
+- The budget is measured on a separate benign-only replay of at least 10,000
+  benign actors (generator: --no-hostile --benign-counts ...), over the standard
+  8-hour window.
+- Unit: alerts per 10,000 benign actors per 8-hour window (no extrapolation to a day).
+- The criterion uses the exact one-sided 95% Poisson upper bound of that rate: it must be <= 5.
+- The alert threshold is calibrated on the dev benign-only replay and applied
+  unchanged to the test families.
+
+Note: 5 per 8 hours is about 3x more lenient per hour than the original "5 per day".
+Stricter alternative (2 per window) would need about 25,000 benign actors.

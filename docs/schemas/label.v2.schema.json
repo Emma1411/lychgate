@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lychgate.dev/schemas/label.v2.json",
+  "title": "LychgateLabel",
+  "description": "Ground truth for one event, kept OUTSIDE the event stream (labels.jsonl), joined on event_id. Actor-level facts (class, scenario, family, attack window, entity keys) live in actors.json.",
+  "type": "object",
+  "required": ["v", "event_id", "actor_id", "phase"],
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 2 },
+    "event_id": { "type": "string", "maxLength": 64 },
+    "actor_id": { "type": "string", "maxLength": 64 },
+    "phase": { "enum": ["none", "warmup", "attack", "cooldown"] }
+  }
+}
