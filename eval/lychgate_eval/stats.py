@@ -60,3 +60,24 @@ def cluster_bootstrap_ci(clusters: dict, b: int = 2000, seed: int = 7, alpha: fl
         stats.append(hits / n if n else 0.0)
     stats.sort()
     return (stats[int(alpha / 2 * b)], stats[min(b - 1, int((1 - alpha / 2) * b))])
+
+
+def paired_cluster_bootstrap(clusters: dict, b: int = 2000, seed: int = 7, alpha: float = 0.05):
+    """clusters: {cluster_key: [(hit_a, hit_b), ...]} on the SAME actors.
+    Returns (mean difference recall_a - recall_b, ci_low, ci_high). Resamples clusters, pools actors."""
+    keys = list(clusters)
+    pairs = [p for c in clusters.values() for p in c]
+    if not keys or not pairs:
+        return (0.0, 0.0, 0.0)
+    point = sum(a - b_ for a, b_ in pairs) / len(pairs)
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(b):
+        s = n = 0
+        for _ in keys:
+            c = clusters[rng.choice(keys)]
+            s += sum(a - b_ for a, b_ in c)
+            n += len(c)
+        diffs.append(s / n if n else 0.0)
+    diffs.sort()
+    return (point, diffs[int(alpha / 2 * b)], diffs[min(b - 1, int((1 - alpha / 2) * b))])

@@ -11,9 +11,9 @@ from .core import IPAlloc, Sink, ts, ua_fp
 from .hostile import DEV_FAMILIES, TEST_FAMILIES, build_hostile
 
 PRESETS = {
-    "tiny":    {"hours": 1, "benign": dict(human=12, integration=2, retry=2, crawler=0, agent=4, dev=2), "per_family": 2},
-    "small":   {"hours": 2, "benign": dict(human=30, integration=4, retry=3, crawler=1, agent=8, dev=3), "per_family": 3},
-    "default": {"hours": 8, "benign": dict(human=150, integration=12, retry=8, crawler=3, agent=25, dev=6), "per_family": 10},
+    "tiny":    {"hours": 1, "benign": dict(human=12, integration=2, retry=2, crawler=0, agent=4, dev=2), "per_family": 4},
+    "small":   {"hours": 2, "benign": dict(human=30, integration=4, retry=3, crawler=1, agent=8, dev=3), "per_family": 4},
+    "default": {"hours": 8, "benign": dict(human=150, integration=12, retry=8, crawler=3, agent=25, dev=6), "per_family": 16},
 }
 # Benign parameter ranges. The test split widens them so benign test traffic is not a clone of dev.
 PARAMS = {

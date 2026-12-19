@@ -3,8 +3,9 @@
 Replays a dataset through baseline scorers, calibrates a threshold on a benign-only replay so that the
 false-alert rate meets the preregistered budget, then evaluates recall at that equal budget.
 
-Baselines: b0a (per-IP request rate), b0b (per-IP 401/403 count), b2 (per-token EWMA z-score).
-Still to add: b1 (CrowdSec grouped by token, from the spike), b_union (B0b or B2, budget split), the lychgate candidate.
+Baselines: b0a, b0b, b2 and b_union (alert if b0b or b2 alerts; the budget's false-alert allowance is shared).
+Still to add: b1 (CrowdSec grouped by token, from the spike) and the lychgate candidate.
+Paired comparison for G1: python -m lychgate_eval.cli evaluate ... --json r.json, then compare --results r.json --a <name>.
 
 ## Run (dev split only until the harness and the generator are frozen)
 

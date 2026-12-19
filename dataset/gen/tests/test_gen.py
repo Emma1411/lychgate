@@ -87,11 +87,13 @@ class GeneratorTests(unittest.TestCase):
             for e in ev:
                 self.assertFalse(forbidden & set(e))
 
-    def test_default_preset_has_enough_scenario_clusters(self):
-        for split, expected in (("dev", 7), ("test", 6)):
-            sink, _, _ = build(split, preset="default")
-            clusters = {(a.family, a.variant or "default") for a in sink.actors.values() if a.hostile}
-            self.assertEqual(len(clusters), expected, split)
+    def test_every_preset_covers_all_16_clusters_per_split(self):
+        # cluster unit for confidence intervals = (family, variant): 4 families x 4 variants per split
+        for preset in ("tiny", "small", "default"):
+            for split in ("dev", "test"):
+                sink, _, _ = build(split, preset=preset)
+                clusters = {(a.family, a.variant) for a in sink.actors.values() if a.hostile}
+                self.assertEqual(len(clusters), 16, f"{split}/{preset}: {sorted(clusters)}")
 
     def test_schema_valid(self):
         try:

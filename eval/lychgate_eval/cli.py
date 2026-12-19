@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 
-from .core import calibrate, evaluate
+from .core import calibrate, calibrate_union, evaluate, evaluate_multi, paired_gain
 from .data import load_json
 from .detectors import REGISTRY, score_dir
 
@@ -31,6 +31,15 @@ def cmd_calibrate(a):
         flag = "  ** UNDERPOWERED: budget cannot be demonstrated, need >= %d benign actors **" % r["min_actors_needed"] if r["underpowered"] else ""
         print(f"{name:16} theta={r['theta']:<10.3f} false_alerts={r['false_alerts']:<3} "
               f"upper95={r['rate_per_10k_upper95']:.2f}/10k (N={n}){flag}")
+    out["unions"] = {}
+    members = [m for m in a.union.split("+") if m] if a.union else []
+    if members and all(m in curves for m in members):
+        u = calibrate_union(curves, members, n, a.budget, mode=a.mode)
+        out["unions"]["b_union"] = u
+        flag = "  ** UNDERPOWERED **" if u["underpowered"] else ""
+        print(f"{'b_union('+'+'.join(members)+')':16} false_alerts={u['false_alerts']:<3} "
+              f"upper95={u['rate_per_10k_upper95']:.2f}/10k (N={n}) thetas="
+              f"{ {m: round(v['theta'], 2) for m, v in u['members'].items()} }{flag}")
     json.dump(out, open(a.out, "w"), indent=1)
     print("wrote", a.out)
 
@@ -57,8 +66,30 @@ def cmd_evaluate(a):
               f"| median TTD {r['median_time_to_detect_s']}s | benign blocked {r['benign_actors_blocked']} "
               f"| false alerts in mixed set {r['false_alerts']} (not budget-valid)")
         print("                 per family:", {f: f"{v['detected']}/{v['n']}" for f, v in r["per_family"].items()})
+    for uname, u in th.get("unions", {}).items():
+        pairs = [(curves[m], v["theta"]) for m, v in u["members"].items()]
+        r = evaluate_multi(pairs, actors)
+        results[uname] = r
+        lo, hi = r["recall_cluster_bootstrap95"]
+        print(f"{uname:16} recall {r['detected']}/{r['hostile_actors']} = {r['recall']:.2f} "
+              f"(cluster-bootstrap95 {lo:.2f}-{hi:.2f}, {r['n_clusters']} clusters) "
+              f"| median TTD {r['median_time_to_detect_s']}s | benign blocked {r['benign_actors_blocked']} "
+              f"| members {list(u['members'])}")
+        print("                 per family:", {f: f"{v['detected']}/{v['n']}" for f, v in r["per_family"].items()})
     if a.json:
         json.dump(results, open(a.json, "w"), indent=1, default=str)
+
+
+def cmd_compare(a):
+    res = json.load(open(a.results))
+    base_names = a.baselines.split(",") if a.baselines else [k for k in res if k != a.a]
+    best = max(base_names, key=lambda k: res[k]["recall"])
+    gain, lo, hi = paired_gain(res[a.a], res[best])
+    print(f"candidate {a.a}: recall {res[a.a]['recall']:.2f}")
+    print(f"best baseline {best}: recall {res[best]['recall']:.2f}")
+    print(f"paired gain {gain*100:+.1f} points (cluster-bootstrap95 {lo*100:+.1f} to {hi*100:+.1f}, same actors)")
+    ok = gain >= a.min_gain and lo >= a.min_lower
+    print(f"G1 (gain >= {a.min_gain*100:.0f} points and lower bound >= {a.min_lower*100:.0f} points): {'PASS' if ok else 'FAIL'}")
 
 
 def main(argv=None):
@@ -70,6 +101,7 @@ def main(argv=None):
     c.add_argument("--budget", type=float, default=5.0)
     c.add_argument("--mode", choices=["ub", "point"], default="ub")
     c.add_argument("--detectors", default=",".join(REGISTRY))
+    c.add_argument("--union", default="b0b+b2", help="members of the union baseline, e.g. b0b+b2 ('' to disable)")
     c.set_defaults(fn=cmd_calibrate)
     e = sub.add_parser("evaluate")
     e.add_argument("--mixed", required=True)
@@ -77,6 +109,13 @@ def main(argv=None):
     e.add_argument("--json")
     e.add_argument("--allow-window-mismatch", action="store_true")
     e.set_defaults(fn=cmd_evaluate)
+    k = sub.add_parser("compare", help="paired gain of one detector over the best baseline (G1 check)")
+    k.add_argument("--results", required=True, help="JSON written by evaluate --json")
+    k.add_argument("--a", required=True, help="candidate (or any detector) name")
+    k.add_argument("--baselines", help="comma-separated baseline names (default: all others)")
+    k.add_argument("--min-gain", type=float, default=0.15)
+    k.add_argument("--min-lower", type=float, default=0.05)
+    k.set_defaults(fn=cmd_compare)
     a = ap.parse_args(argv)
     a.fn(a)
 

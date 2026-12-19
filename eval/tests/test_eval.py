@@ -1,7 +1,8 @@
 """Run from eval/:  python -m unittest discover -s tests -v"""
 import unittest
 
-from lychgate_eval.core import calibrate, evaluate
+from lychgate_eval.core import (calibrate, calibrate_union, evaluate, evaluate_multi, max_false_alerts,
+                                paired_gain, threshold_for_k)
 from lychgate_eval.detectors import Curves, IpAuthFail, IpRate, TokenEwma
 from lychgate_eval.stats import cluster_bootstrap_ci, min_actors_for_zero_fp, poisson_upper, wilson
 
@@ -82,6 +83,57 @@ class CalibrationTests(unittest.TestCase):
         r = calibrate(self.curves([1, 2, 3]), n_benign=100, budget=5.0, mode="point")
         self.assertFalse(r["underpowered"])
         self.assertEqual(r["mode"], "point")
+
+
+class UnionAndPairedTests(unittest.TestCase):
+    def test_max_false_alerts_by_population(self):
+        self.assertEqual(max_false_alerts(5000, 5.0), -1)    # cannot demonstrate the budget at all
+        self.assertEqual(max_false_alerts(7760, 5.0), 0)
+        self.assertEqual(max_false_alerts(10000, 5.0), 1)
+        self.assertEqual(max_false_alerts(20000, 5.0), 4)
+
+    def test_threshold_for_k(self):
+        c = Curves()
+        for i, p in enumerate([1, 2, 3, 4]):
+            c.observe(f"ip:{i}", float(i), float(p))
+        self.assertEqual(threshold_for_k(c, 2), (3.0, 2))
+        self.assertEqual(threshold_for_k(c, 0), (5.0, 0))
+
+    def test_union_shares_the_false_alert_budget(self):
+        a, b = Curves(), Curves()
+        for i, p in enumerate([1, 2, 3]):
+            a.observe(f"ip:{i}", float(i), float(p))
+            b.observe(f"token:{i}", float(i), float(p))
+        u = calibrate_union({"x": a, "y": b}, ["x", "y"], n_benign=10000, budget=5.0)
+        self.assertEqual(u["false_alerts"], 1)               # K=1 in total, not 1 per member
+        self.assertEqual(u["members"]["x"]["false_alerts"], 1)
+        self.assertEqual(u["members"]["y"]["false_alerts"], 0)
+        self.assertLessEqual(u["rate_per_10k_upper95"], 5.0)
+
+    def test_union_merges_alerts_from_members(self):
+        from lychgate_eval.detectors import parse_ts
+        t0 = parse_ts("2026-12-01T00:00:00.000Z")
+        actors = [{"actor_id": "H1", "hostile": True, "family": "f", "variant": "v1",
+                   "attack_start": "2026-12-01T00:00:00.000Z", "attack_end": "2026-12-01T00:10:00.000Z",
+                   "entity_keys": {"ip": ["9.9.9.9"], "token": []}},
+                  {"actor_id": "H2", "hostile": True, "family": "f", "variant": "v2",
+                   "attack_start": "2026-12-01T00:00:00.000Z", "attack_end": "2026-12-01T00:10:00.000Z",
+                   "entity_keys": {"ip": ["8.8.8.8"], "token": ["tokX"]}}]
+        ip_c, tok_c = Curves(), Curves()
+        ip_c.observe("ip:9.9.9.9", t0 + 5, 9.0)
+        tok_c.observe("token:tokX", t0 + 7, 9.0)
+        r = evaluate_multi([(ip_c, 5.0), (tok_c, 5.0)], actors)
+        self.assertEqual(r["detected"], 2)
+        self.assertEqual(sorted(r["detected_ids"]), ["H1", "H2"])
+
+    def test_paired_gain_uses_same_actors(self):
+        ra = {"detected_ids": ["a1", "a2", "b1", "b2"], "actor_clusters":
+              {"a1": "A", "a2": "A", "b1": "B", "b2": "B", "a3": "A", "b3": "B"}}
+        rb = {"detected_ids": ["a1", "b1"], "actor_clusters": ra["actor_clusters"]}
+        gain, lo, hi = paired_gain(ra, rb)
+        self.assertAlmostEqual(gain, 2 / 6, places=6)
+        self.assertLessEqual(lo, gain)
+        self.assertGreaterEqual(hi, gain)
 
 
 class EvaluateTests(unittest.TestCase):
