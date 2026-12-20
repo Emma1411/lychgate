@@ -16,5 +16,5 @@ Calibration check: thresholds calibrated at the budget boundary on one populatio
 Held-out benign population (seed 1003): 0 false alerts for every detector with the pooled zero-FP thresholds.
 
 Frozen state (fill before running the test split):
-- git commit of the candidate: ____
-- SHA-256 of the test events.jsonl: ____
+- git commit of the candidate: 63040dededf23e86150637f39e8255a8f349adc6
+- SHA-256 of the test events.jsonl: f7c1ca8116e2f4c4f86e37ee9604548983264ec92e42b01c047476eca92700b5
