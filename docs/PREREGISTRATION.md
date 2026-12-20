@@ -94,3 +94,18 @@ Change to section 3 (alert budget):
 
 Note: 5 per 8 hours is about 3x more lenient per hour than the original "5 per day".
 Stricter alternative (2 per window) would need about 25,000 benign actors.
+
+### Amendment 3 (2026-12-14, before any test-split result)
+
+Candidate protocol.
+1. Candidate v0 (tag candidate-v0) on dev: recall 0.56 vs best baseline B_union 0.52,
+   paired gain +4.7 points (cluster bootstrap 95%: -4.7 to +15.6). Recorded as history.
+2. At most two further candidate iterations on dev, using only signals defined on schema
+   fields and independent of any scenario family (identity baseline deviation, rhythm
+   regularity, route novelty).
+3. Then freeze: record the git commit hash and the SHA-256 of the test events here, generate
+   the test split once, run evaluate once, and report the outcome whatever it is.
+4. No change to thresholds, weights or half-life after seeing test results.
+5. Disclosure: the same author wrote the test families and the schema fields the candidate
+   uses (verification state, -32602 probing, id deltas). A pass on test partly reflects this
+   and must be reported with that caveat.

@@ -23,7 +23,7 @@ PARAMS = {
 DEFAULT_SEED = {"dev": 1001, "test": 2001}
 
 
-def generate(split, seed, preset, benign_scale=1.0, hostile=True, benign_counts=None):
+def generate(split, seed, preset, benign_scale=1.0, hostile=True, benign_counts=None, per_family=None):
     cfg = PRESETS[preset]
     T = cfg["hours"] * 3600.0
     P = PARAMS[split]
@@ -36,7 +36,8 @@ def generate(split, seed, preset, benign_scale=1.0, hostile=True, benign_counts=
     cgnat = [cgnat_ips.next() for _ in range(max(4, round(counts["human"] * 0.4 / 12)))]
     build_benign(sink, seed, T, counts, benign_ips, cgnat, P)
     if hostile:
-        build_hostile(sink, seed, T, DEV_FAMILIES if split == "dev" else TEST_FAMILIES, cfg["per_family"], hostile_ips, P)
+        build_hostile(sink, seed, T, DEV_FAMILIES if split == "dev" else TEST_FAMILIES,
+                      per_family or cfg["per_family"], hostile_ips, P)
     return sink, T
 
 
@@ -48,11 +49,13 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--benign-scale", type=float, default=1.0, help="multiply benign actor counts (FP-budget runs)")
     ap.add_argument("--benign-counts", help="override counts, e.g. human=6000,integration=150,agent=800")
+    ap.add_argument("--per-family", type=int, help="override hostile actors per family (multiple of 4 keeps clusters balanced)")
     ap.add_argument("--no-hostile", action="store_true", help="benign-only replay, to measure the alert budget")
     args = ap.parse_args(argv)
     seed = args.seed if args.seed is not None else DEFAULT_SEED[args.split]
     sink, T = generate(args.split, seed, args.preset, args.benign_scale, not args.no_hostile,
-                       {k: int(v) for k, v in (kv.split("=") for kv in args.benign_counts.split(","))} if args.benign_counts else None)
+                       {k: int(v) for k, v in (kv.split("=") for kv in args.benign_counts.split(","))} if args.benign_counts else None,
+                       args.per_family)
     events, labels = sink.finalize()
     os.makedirs(args.out, exist_ok=True)
     paths = {n: os.path.join(args.out, n) for n in ("events.jsonl", "labels.jsonl", "actors.json", "manifest.json")}

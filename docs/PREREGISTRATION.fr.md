@@ -98,3 +98,18 @@ Modification de la section 3 (budget d'alerte) :
 Note : 5 pour 8 heures est environ 3 fois plus indulgent par heure que le
 « 5 par jour » d'origine. L'alternative plus stricte (2 par fenêtre)
 nécessiterait environ 25 000 acteurs bénins.
+
+### Amendement 3 (2026-12-14, avant tout résultat sur le découpage test)
+
+Protocole du candidat.
+1. Candidat v0 (tag candidate-v0) sur dev : rappel de 0,56 contre 0,52 pour la meilleure baseline B_union,
+   gain apparié de +4,7 points (bootstrap en grappes à 95 % : -4,7 à +15,6). Conservé comme historique.
+2. Au plus deux autres itérations du candidat sur dev, en utilisant uniquement des signaux définis sur les champs
+   du schéma et indépendants de toute famille de scénarios (déviation par rapport à la ligne de base d'identité,
+   régularité du rythme, nouveauté des routes).
+3. Puis gel : consigner ici le hash du commit git et le SHA-256 des événements test, générer
+   une seule fois le découpage test, lancer evaluate une fois et rapporter le résultat quel qu'il soit.
+4. Aucun changement des seuils, poids ou demi-vie après consultation des résultats test.
+5. Divulgation : le même auteur a écrit les familles de test et les champs du schéma utilisés par le candidat
+   (état de vérification, sondage -32602, deltas d'identifiants). Une réussite sur test en dépend en partie
+   et doit être rapportée avec cette réserve.

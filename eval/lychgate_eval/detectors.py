@@ -4,22 +4,12 @@ import math
 from collections import defaultdict, deque
 from datetime import datetime
 
+from .curves import Curves  # noqa: F401  (re-exported)
 from .data import iter_events
 
 
 def parse_ts(s: str) -> float:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
-
-
-class Curves:
-    def __init__(self):
-        self.best = {}
-        self.steps = defaultdict(list)
-
-    def observe(self, key, t, score):
-        if score > self.best.get(key, 0.0):
-            self.best[key] = score
-            self.steps[key].append((t, score))
 
 
 class IpRate:
