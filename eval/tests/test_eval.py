@@ -1,7 +1,7 @@
 """Run from eval/:  python -m unittest discover -s tests -v"""
 import unittest
 
-from lychgate_eval.core import (calibrate, calibrate_union, evaluate, evaluate_multi, max_false_alerts,
+from lychgate_eval.core import (calibrate, calibrate_union, evaluate, evaluate_multi, max_false_alerts, merge_curves,
                                 paired_gain, threshold_for_k)
 from lychgate_eval.detectors import Curves, IpAuthFail, IpRate, TokenEwma
 from lychgate_eval.stats import cluster_bootstrap_ci, min_actors_for_zero_fp, poisson_upper, wilson
@@ -134,6 +134,25 @@ class UnionAndPairedTests(unittest.TestCase):
         self.assertAlmostEqual(gain, 2 / 6, places=6)
         self.assertLessEqual(lo, gain)
         self.assertGreaterEqual(hi, gain)
+
+
+class ZeroModeAndPoolingTests(unittest.TestCase):
+    def test_zero_mode_never_allows_a_false_alert(self):
+        c = Curves()
+        for i, p in enumerate([1, 2, 3, 4]):
+            c.observe(f"ip:{i}", float(i), float(p))
+        r = calibrate(c, n_benign=20000, budget=5.0, mode="zero")
+        self.assertEqual(r["false_alerts"], 0)
+        self.assertEqual(r["theta"], 5.0)
+        self.assertFalse(r["underpowered"])
+
+    def test_pooled_replays_keep_same_named_entities_apart(self):
+        a, b = Curves(), Curves()
+        a.observe("ip:10.1.1.1", 1.0, 3.0)
+        b.observe("ip:10.1.1.1", 1.0, 7.0)            # same address, different replay
+        m = merge_curves([a, b])
+        self.assertEqual(sorted(m.best.values()), [3.0, 7.0])
+        self.assertEqual(len(m.best), 2)
 
 
 class EvaluateTests(unittest.TestCase):

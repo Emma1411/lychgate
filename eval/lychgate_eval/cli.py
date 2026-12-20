@@ -6,7 +6,8 @@ import argparse
 import json
 import sys
 
-from .core import calibrate, calibrate_union, evaluate, evaluate_multi, paired_gain
+from .core import calibrate, calibrate_union, evaluate, evaluate_multi, merge_curves, paired_gain
+from .stats import rate_upper_per
 from .data import load_json
 from .detectors import REGISTRY, score_dir
 
@@ -20,11 +21,16 @@ def _hours(d):
 
 def cmd_calibrate(a):
     names = a.detectors.split(",")
-    actors = load_json(a.benign, "actors.json")
+    dirs = a.benign.split(",")                                 # several benign replays are pooled
+    actors = [x for d in dirs for x in load_json(d, "actors.json")]
     n = len(actors)
-    assert not any(x["hostile"] for x in actors), "calibration needs a benign-only replay (--no-hostile)"
-    curves = score_dir(a.benign, names)
-    out = {"budget_per_10k": a.budget, "mode": a.mode, "n_benign": n, "window_hours": _hours(a.benign), "detectors": {}}
+    assert not any(x["hostile"] for x in actors), "calibration needs benign-only replays (--no-hostile)"
+    per_dir = [score_dir(d, names) for d in dirs]
+    curves = {name: merge_curves([c[name] for c in per_dir]) for name in names}
+    hours = {_hours(d) for d in dirs}
+    assert len(hours) == 1, f"calibration replays have different windows: {hours}"
+    out = {"budget_per_10k": a.budget, "mode": a.mode, "n_benign": n, "window_hours": hours.pop(), "calibration_dirs": dirs,
+           "detectors": {}}
     for name in names:
         r = calibrate(curves[name], n, a.budget, mode=a.mode)
         out["detectors"][name] = r
@@ -54,6 +60,22 @@ def cmd_evaluate(a):
     actors = load_json(a.mixed, "actors.json")
     curves = score_dir(a.mixed, names)
     results = {}
+    if not any(x["hostile"] for x in actors):                 # benign-only replay: does the calibration transfer?
+        n = len(actors)
+        print(f"benign-only replay, N={n} actors, thresholds calibrated on N={th['n_benign']} (budget {th['budget_per_10k']}/10k)\n")
+        for name in names:
+            r = evaluate(curves[name], th["detectors"][name]["theta"], actors)
+            results[name] = r
+            print(f"{name:16} false alerts {r['false_alerts']} -> upper95 {rate_upper_per(r['false_alerts'], n):.2f}/10k "
+                  f"| benign actors blocked {r['benign_actors_blocked']}")
+        for uname, u in th.get("unions", {}).items():
+            r = evaluate_multi([(curves[m], v["theta"]) for m, v in u["members"].items()], actors)
+            results[uname] = r
+            print(f"{uname:16} false alerts {r['false_alerts']} -> upper95 {rate_upper_per(r['false_alerts'], n):.2f}/10k "
+                  f"| benign actors blocked {r['benign_actors_blocked']}")
+        if a.json:
+            json.dump(results, open(a.json, "w"), indent=1, default=str)
+        return
     print(f"budget {th['budget_per_10k']}/10k benign actors/window, mode={th['mode']}, "
           f"calibration N={th['n_benign']}, hostile clusters = (family, variant)\n")
     for name in names:
@@ -96,10 +118,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("calibrate")
-    c.add_argument("--benign", required=True)
+    c.add_argument("--benign", required=True, help="benign-only replay dir, or several separated by commas (pooled)")
     c.add_argument("--out", required=True)
     c.add_argument("--budget", type=float, default=5.0)
-    c.add_argument("--mode", choices=["ub", "point"], default="ub")
+    c.add_argument("--mode", choices=["ub", "point", "zero"], default="ub",
+                   help="ub: Poisson upper bound <= budget; zero: no false alert on the pooled calibration set; point: smoke tests")
     c.add_argument("--detectors", default=",".join(REGISTRY))
     c.add_argument("--union", default="b0b+b2", help="members of the union baseline, e.g. b0b+b2 ('' to disable)")
     c.set_defaults(fn=cmd_calibrate)

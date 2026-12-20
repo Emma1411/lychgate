@@ -20,8 +20,23 @@ def alerts_at(curves, theta):
     return out
 
 
+def merge_curves(curves_list):
+    """Pool several benign replays: entity keys are prefixed per replay (addresses repeat across replays)."""
+    from .curves import Curves
+    out = Curves()
+    for i, c in enumerate(curves_list):
+        for key, v in c.best.items():
+            out.best[f"{i}/{key}"] = v
+        for key, steps in c.steps.items():
+            out.steps[f"{i}/{key}"] = list(steps)
+    return out
+
+
 def max_false_alerts(n_benign, budget=5.0, per=10_000, mode="ub"):
-    """Largest number of false alerts compatible with the budget on a benign-only replay of n_benign actors."""
+    """Largest number of false alerts compatible with the budget on a benign-only replay of n_benign actors.
+    mode 'zero': allow zero false alerts for calibration."""
+    if mode == "zero":
+        return 0
     k = -1
     while True:
         nxt = k + 1

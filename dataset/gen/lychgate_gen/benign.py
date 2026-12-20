@@ -142,3 +142,20 @@ def build_benign(sink, seed, T, counts, ips, cgnat, P):
     for i in range(counts["crawler"]):     verified_crawler(sink, seed, i, T, ips, P)
     for i in range(counts["agent"]):       llm_agent(sink, seed, i, T, ips, P)
     for i in range(counts["dev"]):         dev_noise(sink, seed, i, T, ips, P)
+
+
+BENIGN_ORDER = ("human", "integration", "retry", "crawler", "agent", "dev")
+
+
+def benign_tasks(counts):
+    return [(k, i) for k in BENIGN_ORDER for i in range(counts[k])]
+
+
+def run_benign(kind, sink, seed, idx, T, ips, cgnat, P):
+    if kind == "human": human_web(sink, seed, idx, T, ips, cgnat, P)
+    elif kind == "integration": integration(sink, seed, idx, T, ips, P)
+    elif kind == "retry": retry_storm(sink, seed, idx, T, ips, P)
+    elif kind == "crawler": verified_crawler(sink, seed, idx, T, ips, P)
+    elif kind == "agent": llm_agent(sink, seed, idx, T, ips, P)
+    elif kind == "dev": dev_noise(sink, seed, idx, T, ips, P)
+    else: raise ValueError(f"unknown benign actor kind: {kind}")

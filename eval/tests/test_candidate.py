@@ -33,7 +33,7 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(d.c.best["token:tokA"], 4.0)
 
     def test_sequential_ids_score_only_after_the_first(self):
-        d = LychgateProto()
+        d = LychgateProto(version=0)
         d.update(ev(**{TOK: "tokA", "url.path": "/o/10", "lychgate.route": "/o/{id}"}), 0.0)
         self.assertNotIn("token:tokA", d.c.best)
         d.update(ev(**{TOK: "tokA", "url.path": "/o/11", "lychgate.route": "/o/{id}"}), 1.0)
@@ -56,7 +56,7 @@ class CandidateTests(unittest.TestCase):
         self.assertFalse([k for k in d.c.best if k.startswith("ua_fp:")])
 
     def test_new_address_for_an_established_identity(self):
-        d = LychgateProto()
+        d = LychgateProto(version=0)
         for i in range(21):                                  # 15 s apart: no burst signal
             d.update(ev(ip="1.1.1.1", **{TOK: "tokA"}), i * 15.0)
         self.assertNotIn("token:tokA", d.c.best)
@@ -74,6 +74,49 @@ class CandidateTests(unittest.TestCase):
         last = {k: v for k, v in d2.s.items() if k.startswith("client:")}
         self.assertEqual(len(d2.client_tokens["app-shared"]) > 5, True)
         self.assertLess(last["client:app-shared"][1], 107.0)  # no longer updated once it became shared
+
+
+class Iteration1Tests(unittest.TestCase):
+    def walk(self, d, statuses, **extra):
+        for i, st in enumerate(statuses):
+            d.update(ev(status=st, **{TOK: "tokA", "url.path": f"/o/{10 + i}", "lychgate.route": "/o/{id}", **extra}), i * 40.0)
+
+    def test_successful_http_walk_is_not_probing(self):
+        d = LychgateProto()
+        self.walk(d, [200, 200, 200, 200])
+        self.assertNotIn("token:tokA", d.c.best)
+
+    def test_failing_http_walk_is_probing(self):
+        d = LychgateProto()
+        self.walk(d, [404, 404, 404, 404])
+        self.assertGreater(d.c.best["token:tokA"], 1.0)
+
+    def test_mcp_walk_without_status_still_counts(self):
+        d = LychgateProto()
+        for i in range(4):
+            d.update({"client.address": "1.1.1.1", TOK: "tokA", "gen_ai.tool.name": "get_customer",
+                      "lychgate.transient.numeric_ids": {"customer_id": 100 + i}}, i * 40.0)
+        self.assertGreater(d.c.best["token:tokA"], 1.0)
+
+    def test_regular_machine_rhythm_is_flagged_but_irregular_is_not(self):
+        reg, irr = LychgateProto(), LychgateProto()
+        gaps = [0.5, 3.0, 1.0, 8.0, 0.7, 5.0, 2.0, 9.0, 0.4, 6.0, 1.5, 7.0, 0.9, 4.0, 2.5, 10.0]
+        t = 0.0
+        for i in range(16):
+            reg.update(ev(**{TOK: "tokA"}), i * 2.0)         # exactly every 2 s
+            t += gaps[i]
+            irr.update(ev(**{TOK: "tokB"}), t)
+        self.assertGreater(reg.c.best["token:tokA"], 0.0)
+        self.assertNotIn("token:tokB", irr.c.best)
+
+    def test_volume_burst_against_own_baseline(self):
+        d = LychgateProto()
+        for minute in range(7):                              # quiet baseline: one request per minute
+            d.update(ev(**{TOK: "tokA"}), minute * 60.0 + 1)
+        self.assertNotIn("token:tokA", d.c.best)
+        for i in range(40):                                  # sudden burst in one minute
+            d.update(ev(**{TOK: "tokA"}), 7 * 60.0 + i * 1.3)
+        self.assertGreater(d.c.best["token:tokA"], 0.0)
 
 
 if __name__ == "__main__":

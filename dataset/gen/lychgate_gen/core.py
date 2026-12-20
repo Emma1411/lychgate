@@ -169,6 +169,14 @@ class Sink:
         if size is not None: ev["http.response.body.size"] = int(size)
         self._add(t, a, ev, ip or a.ips[0], session=session)
 
+    def chunk_rows(self):
+        """Rows sorted by (timestamp, seq) for one chunk of actors; global event ids are assigned at merge time."""
+        out = []
+        for t, seq, ev, lab in self.rows:
+            out.append((ev["timestamp"], seq, ev, lab["actor_id"], self._phase(self.actors[lab["actor_id"]], t)))
+        out.sort(key=lambda r: (r[0], r[1]))
+        return out
+
     def finalize(self):
         self.rows.sort(key=lambda r: (r[0], r[1]))
         events, labels = [], []

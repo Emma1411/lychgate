@@ -113,3 +113,22 @@ Protocole du candidat.
 5. Divulgation : le même auteur a écrit les familles de test et les champs du schéma utilisés par le candidat
    (état de vérification, sondage -32602, deltas d'identifiants). Une réussite sur test en dépend en partie
    et doit être rapportée avec cette réserve.
+
+### Amendement 4 (2026-12-20, avant tout résultat sur le découpage test)
+
+1. Règle de calibration (identique pour tous les détecteurs) : le seuil est le plus petit seuil
+   produisant zéro fausse alerte sur les rejeux bénins dev uniquement regroupés (2 graines x 10 162 acteurs, fenêtre de 8 h).
+   Justification : calibrer à la limite du budget puis tenter de démontrer cette même limite sur une population
+   de taille similaire échoue par construction (observé : le candidat a eu 2 fausses alertes, borne supérieure 95 %
+   de 6,20 pour 10 000, sur une nouvelle population dev).
+2. Démonstration du budget : sur un rejeu bénin uniquement exclu de la calibration (graine dev 1003
+   pour la répétition ; rejeu bénin avec les paramètres test pour l'exécution officielle), la borne supérieure
+   exacte de Poisson unilatérale à 95 % du nombre de fausses alertes pour 10 000 acteurs bénins doit être <= 5
+   (au plus 1 fausse alerte pour environ 10 000 acteurs).
+3. Convention de comptage : une alerte est comptée par entité alertée (token, client, ip, ua_fp), ce qui est
+   conservateur pour les détecteurs qui notent plusieurs clés. Un acteur bénin est considéré comme « bloqué »
+   s'il possède une entité alertée.
+4. G3 est mesuré sur ce rejeu bénin exclu de la calibration (acteurs bénins bloqués <= 1 pour 10 000).
+   G4 (test d'installation externe) n'est pas couvert par le harnais et reste en attente.
+5. État gelé : le hash du commit git du candidat et le SHA-256 des événements test sont consignés ici AVANT
+   le lancement de l'évaluation test (voir docs/CANDIDATE_LOG.md).

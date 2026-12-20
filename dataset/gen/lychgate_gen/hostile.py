@@ -248,3 +248,7 @@ def build_hostile(sink, seed, T, families, per_family, ips, P):
     for fam in families:
         for i in range(per_family):
             FAMILY_FUNCS[fam](sink, seed, i, T, ips, P)
+
+
+def hostile_tasks(families, per_family):
+    return [(fam, i) for fam in families for i in range(per_family)]

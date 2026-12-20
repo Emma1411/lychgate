@@ -41,6 +41,25 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(e["lychgate.event_id"], l["event_id"])
             self.assertEqual(len({e["lychgate.event_id"] for e in ev}), len(ev))
 
+    def test_chunked_stream_matches_in_memory_generation(self):
+        import tempfile
+        from lychgate_gen.cli import generate_chunks, write_dataset
+        sink, ev, _ = self.dev
+        with tempfile.TemporaryDirectory() as d:
+            write_dataset(d, generate_chunks("dev", 1001, "small", chunk=7), {"split": "dev"})
+            with open(os.path.join(d, "events.jsonl")) as f:
+                streamed = [json.loads(l) for l in f]
+            with open(os.path.join(d, "labels.jsonl")) as f:
+                labels = [json.loads(l) for l in f]
+            with open(os.path.join(d, "actors.json")) as f:
+                actors = json.load(f)
+        strip = lambda e: json.dumps({k: v for k, v in e.items() if k != "lychgate.event_id"}, sort_keys=True)
+        self.assertEqual(sorted(strip(e) for e in ev), sorted(strip(e) for e in streamed))
+        self.assertEqual([e["timestamp"] for e in streamed], sorted(e["timestamp"] for e in streamed))
+        self.assertTrue(all(e["lychgate.event_id"] == l["event_id"] for e, l in zip(streamed, labels)))
+        self.assertEqual(len(actors), len(sink.actors))
+        self.assertEqual(sum(a["n_events"] for a in actors), len(streamed))
+
     def test_events_sorted_by_time(self):
         for _, ev, _ in (self.dev, self.test):
             ts = [e["timestamp"] for e in ev]

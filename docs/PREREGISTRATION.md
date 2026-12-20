@@ -109,3 +109,22 @@ Candidate protocol.
 5. Disclosure: the same author wrote the test families and the schema fields the candidate
    uses (verification state, -32602 probing, id deltas). A pass on test partly reflects this
    and must be reported with that caveat.
+
+### Amendment 4 (2026-12-20, before any test-split result)
+
+1. Calibration rule (all detectors, same rule): the threshold is the smallest one producing
+   zero false alerts on the POOLED dev benign-only replays (2 seeds x 10,162 actors, 8 h window).
+   Rationale: calibrating at the budget boundary and then trying to demonstrate that same
+   boundary on a similar-sized population fails by construction (observed: the candidate
+   had 2 false alerts, upper95 6.20 per 10,000, on a fresh dev population).
+2. Budget demonstration: on a benign-only replay held out from calibration (dev seed 1003
+   for the rehearsal; the test-parameter benign replay for the official run), the exact
+   one-sided 95% Poisson upper bound of false alerts per 10,000 benign actors must be <= 5
+   (at most 1 false alert among about 10,000 actors).
+3. Counting convention: an alert is counted per alerted entity (token, client, ip, ua_fp),
+   which is conservative for detectors that score several keys. A benign actor is "blocked"
+   if it owns any alerted entity.
+4. G3 is measured on that held-out benign replay (blocked benign actors <= 1 per 10,000).
+   G4 (external installation test) is not covered by the harness and stays pending.
+5. Frozen state: the git commit hash of the candidate and the SHA-256 of the test events are
+   recorded here BEFORE the test evaluation is run (see docs/CANDIDATE_LOG.md).

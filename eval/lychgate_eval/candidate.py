@@ -1,4 +1,4 @@
-"""lychgate prototype candidate (v0): cumulative risk score per identity key, with exponential decay.
+"""lychgate prototype candidate: cumulative risk score per identity key, with exponential decay.
 
 Every event adds points to the identity keys it touches (token, client, ip, rare user agent). The score of a
 key decays with a half-life, so an alert reflects the recent accumulation of several weak signals rather than
@@ -14,14 +14,17 @@ from .curves import Curves
 TOKEN, CLIENT = "lychgate.identity.token_id", "lychgate.identity.client_id"
 VERIFIED = {"signature_valid", "rdns_confirmed", "ip_range_match"}
 BAD = {"signature_invalid", "rdns_failed", "ip_range_mismatch"}
-WEIGHTS = dict(fail=1.0, notfound=0.4, rpc_unknown=2.0, seq=0.5, new_ip=1.5, bad_verif=4.0, export=1.5, burst=0.2)
+WEIGHTS = dict(fail=1.0, notfound=0.4, rpc_unknown=2.0, seq=0.5, new_ip=1.5, bad_verif=4.0, export=1.5, burst=0.2,
+               vol=0.3, rhythm=0.3)
 LN2 = math.log(2)
 
 
 class LychgateProto:
     name = "lychgate_proto"
 
-    def __init__(self, half_life=90.0, weights=None):
+    def __init__(self, half_life=90.0, weights=None, version=2):
+        # version 0 = first prototype; 1 = iteration 1; 2 = iteration 2 (all on dev, history kept)
+        self.v = version
         self.h = half_life
         self.w = {**WEIGHTS, **(weights or {})}
         self.s, self.c = {}, Curves()
@@ -30,6 +33,8 @@ class LychgateProto:
         self.client_tokens = defaultdict(set)
         self.tok_ips, self.tok_n = defaultdict(set), defaultdict(int)
         self.last_id, self.win = {}, defaultdict(deque)
+        self.rh = defaultdict(lambda: deque(maxlen=13))      # last arrival times per identity (rhythm)
+        self.vol = {}                                        # per-identity per-minute EWMA state (volume baseline)
 
     def _fp(self, ua):
         v = self.fpc.get(ua)
@@ -42,6 +47,40 @@ class LychgateProto:
         v = pts if st is None else st[0] * math.exp(-LN2 * (t - st[1]) / self.h) + pts
         self.s[key] = (v, t)
         self.c.observe(key, t, v)
+
+    def _volume(self, key, t):
+        """Deviation of the current minute's request count from the identity's own EWMA baseline."""
+        m = int(t // 60)
+        st = self.vol.get(key)
+        if st is None:
+            st = self.vol[key] = {"bucket": m, "cur": 0, "mean": 0.0, "var": 0.0, "n": 0}
+        if m > st["bucket"]:
+            for x in [st["cur"]] + [0] * min(m - st["bucket"] - 1, 30):
+                if st["n"] == 0:
+                    st["mean"], st["var"] = float(x), 0.0
+                else:
+                    d = x - st["mean"]
+                    st["mean"] += 0.2 * d
+                    st["var"] = 0.8 * (st["var"] + 0.2 * d * d)
+                st["n"] += 1
+            st["bucket"], st["cur"] = m, 0
+        st["cur"] += 1
+        if st["n"] >= 5 and (st["cur"] - st["mean"]) / math.sqrt(st["var"] + 1.0) > 4.0:
+            return self.w["vol"]
+        return 0.0
+
+    def _rhythm(self, key, t):
+        """Machine-like cadence: the last 12 inter-arrival times are nearly constant and short."""
+        q = self.rh[key]
+        q.append(t)
+        if len(q) < 13:
+            return 0.0
+        gaps = [q[i + 1] - q[i] for i in range(12)]
+        mean = sum(gaps) / 12.0
+        if mean <= 0 or mean >= 30.0:
+            return 0.0
+        std = math.sqrt(sum((g - mean) ** 2 for g in gaps) / 12.0)
+        return self.w["rhythm"] if std / mean < 0.25 else 0.0
 
     def update(self, ev, t):
         w = self.w
@@ -58,11 +97,13 @@ class LychgateProto:
             if len(self.ua_ips[uf]) <= 400:
                 self.ua_ips[uf].add(ip)
             # browser strings are shared by too many people to identify an actor; declared agents are judged by verification
-            rare = (len(self.ua_tokens[uf]) <= 2 and len(self.ua_ips[uf]) <= 400
+            max_tokens = 1 if self.v >= 2 else 2          # v2: an identifier seen with several tokens is shared
+            rare = (len(self.ua_tokens[uf]) <= max_tokens and len(self.ua_ips[uf]) <= 400
                     and not declared and not ua.startswith("Mozilla/"))
         if cli and tok and len(self.client_tokens[cli]) <= 6:
             self.client_tokens[cli].add(tok)
-        client_is_identity = bool(cli) and len(self.client_tokens[cli]) <= 5   # a shared app id is not an identity
+        # a shared app id is not an identity (v0 tolerated up to 5 tokens: shared ids accumulated points at start-up)
+        client_is_identity = bool(cli) and len(self.client_tokens[cli]) <= (1 if self.v >= 2 else 5)
 
         ident = (["token:" + tok] if tok else []) + (["client:" + cli] if client_is_identity else [])
         net = ["ip:" + ip] + (["ua_fp:" + uf] if rare else [])
@@ -90,7 +131,9 @@ class LychgateProto:
             prev = self.last_id.get(k)
             self.last_id[k] = num
             if prev is not None and 1 <= num - prev <= 3:
-                pts += w["seq"]
+                # v1: over HTTP a sequential walk that SUCCEEDS is what a sync job does; one that fails is probing
+                if self.v == 0 or status is None or status >= 400:
+                    pts += w["seq"]
 
         dq = self.win[primary]
         dq.append(t)
@@ -98,6 +141,9 @@ class LychgateProto:
             dq.popleft()
         if len(dq) > 8:
             pts += w["burst"]
+
+        if self.v >= 1:
+            pts += self._volume(primary, t) + self._rhythm(primary, t)
 
         if pts:
             for k in both:

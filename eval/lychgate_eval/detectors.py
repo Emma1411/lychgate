@@ -82,7 +82,10 @@ class TokenEwma:
             self.c.observe("token:" + tok, t, max(0.0, (s["cur"] - s["mean"]) / math.sqrt(s["var"] + 1.0)))
 
 
-REGISTRY = {"b0a": IpRate, "b0b": IpAuthFail, "b2": TokenEwma}
+from .candidate import LychgateProto  # noqa: E402
+
+REGISTRY = {"b0a": IpRate, "b0b": IpAuthFail, "b2": TokenEwma, "lg0": lambda: LychgateProto(90.0, version=0), "lg1": lambda: LychgateProto(90.0, version=1),
+            "lg": lambda: LychgateProto(90.0, version=2)}
 
 
 def score_dir(directory, names):
