@@ -132,3 +132,27 @@ Protocole du candidat.
    G4 (test d'installation externe) n'est pas couvert par le harnais et reste en attente.
 5. État gelé : le hash du commit git du candidat et le SHA-256 des événements test sont consignés ici AVANT
    le lancement de l'évaluation test (voir docs/CANDIDATE_LOG.md).
+
+### Amendement 5 (2026-12-21, après l'unique évaluation du découpage test du candidat v2)
+
+Résultat de l'exécution préenregistrée (candidat v2 gelé, seuils calibrés sur dev) :
+- G1 : RÉUSSI. 48/64 contre 16/64 (meilleure baseline B0a) : +50,0 points, bootstrap en grappes à 95 % +25,0 à +75,0.
+- G2 : non atteint (temps médian de détection 17,5 s contre 13,4 s pour B0a ; les médianes portent sur des ensembles détectés différents).
+- G3 / budget : non atteint. 3 acteurs bénins bloqués sur 10 162 (6 alertes ; borne sup. 95 % 11,65 pour 10 000
+  par alertes, 7,63 par acteur). Les quatre baselines : 0 fausse alerte.
+- G4 : non évalué.
+- Décision : pas de GO pour le moteur. La règle de décision ne couvrait pas « G1 atteint, G3 non atteint » ;
+  cet oubli est consigné ici comme une lacune du préenregistrement.
+
+Écart de protocole : le commit gelé du candidat et le SHA-256 du rejeu bénin test uniquement ont été consignés
+avant l'évaluation, mais pas le SHA-256 final des événements test. L'empreinte des événements test a été
+consignée après l'évaluation. Les deux empreintes sont
+d83fad1ab75fd1c7cca4da7f6a5099971f832bfb5a8802beb830f56745535bef (test) et
+f7c1ca8116e2f4c4f86e37ee9604548983264ec92e42b01c047476eca92700b5 (test bénin uniquement), consignées après coup
+et reproduites indépendamment depuis le générateur.
+
+Le découpage test utilisé ici est consommé pour cette lignée du candidat. Toute version ultérieure du candidat
+nécessite un nouveau découpage test préenregistré (nouvelles graines, nouveau tirage des paramètres bénins).
+Post-mortem exploratoire (non utilisé pour modifier le candidat gelé) : les fausses alertes proviennent de
+3 intégrations de synchronisation bénignes dont les cycles sont plus courts que la plage dev (12 à 20 s) ;
+les alertes collatérales du jeu mixte viennent d'identifiants d'application partagés entre agents hostiles et bénins.

@@ -15,6 +15,8 @@ Calibration check: thresholds calibrated at the budget boundary on one populatio
 2 false alerts (upper95 6.20 per 10,000) on a fresh population; hence Amendment 4.
 Held-out benign population (seed 1003): 0 false alerts for every detector with the pooled zero-FP thresholds.
 
-Frozen state (fill before running the test split):
-- git commit of the candidate: 63040dededf23e86150637f39e8255a8f349adc6
-- SHA-256 of the test events.jsonl: f7c1ca8116e2f4c4f86e37ee9604548983264ec92e42b01c047476eca92700b5
+Frozen state (recorded after the evaluation; see Amendment 5):
+- git commit of the candidate (`git rev-parse candidate-frozen`): 63040dededf23e86150637f39e8255a8f349adc6
+- SHA-256 of the test events.jsonl: d83fad1ab75fd1c7cca4da7f6a5099971f832bfb5a8802beb830f56745535bef
+- SHA-256 of the test benign-only events.jsonl: f7c1ca8116e2f4c4f86e37ee9604548983264ec92e42b01c047476eca92700b5
+- Recorded after the evaluation; test split consumed for this candidate lineage.

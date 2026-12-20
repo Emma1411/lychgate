@@ -128,3 +128,27 @@ Candidate protocol.
    G4 (external installation test) is not covered by the harness and stays pending.
 5. Frozen state: the git commit hash of the candidate and the SHA-256 of the test events are
    recorded here BEFORE the test evaluation is run (see docs/CANDIDATE_LOG.md).
+
+### Amendment 5 (2026-12-21, after the single test-split evaluation of candidate v2)
+
+Outcome of the preregistered run (frozen candidate v2, dev-calibrated thresholds):
+- G1: PASS. 48/64 vs 16/64 (best baseline B0a): +50.0 points, cluster bootstrap 95% +25.0 to +75.0.
+- G2: not met (median time to detect 17.5 s vs 13.4 s for B0a; medians cover different detected sets).
+- G3 / budget: not met. 3 benign actors blocked among 10,162 (6 alerts; upper95 11.65 per 10,000
+  by alerts, 7.63 by actor). All four baselines: 0 false alerts.
+- G4: not assessed.
+- Decision: not a GO for the engine. The decision rule did not cover "G1 met, G3 not met";
+  recorded here as a gap in the preregistration.
+
+Protocol deviation: the frozen candidate commit and the test benign-only SHA-256 were recorded
+before evaluation, but the final SHA-256 of the test events was not. The test-event hash was
+recorded after the evaluation. Both hashes are
+d83fad1ab75fd1c7cca4da7f6a5099971f832bfb5a8802beb830f56745535bef (test) and
+f7c1ca8116e2f4c4f86e37ee9604548983264ec92e42b01c047476eca92700b5 (test benign-only), recorded after
+the fact and independently reproduced from the generator.
+
+The test split used here is consumed for this candidate lineage. Any later candidate version needs
+a new preregistered test split (new seeds, new benign parameter draw).
+Exploratory post-mortem (not used to modify the frozen candidate): the false alerts come from
+3 benign sync integrations with cycles shorter than the dev range (12 to 20 s); collateral on the
+mixed set comes from application ids shared by hostile and benign agents.
